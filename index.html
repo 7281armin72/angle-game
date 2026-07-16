@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>زاویه محاطی · یادگیری مرحله‌ای</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #1a2f44 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Tahoma', 'Vazirmatn', 'IRANSans', sans-serif;
+            padding: 16px;
+        }
+        .game-wrapper {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 24px 28px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+        }
+        .canvas-area {
+            flex: 2 1 600px;
+            min-width: 320px;
+            background: rgba(18, 34, 58, 0.6);
+            border-radius: 32px;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(120, 200, 255, 0.15);
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1/1;
+            background: radial-gradient(circle at 30% 30%, #1d3b5a, #0f1f30);
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+            touch-action: none;
+        }
+        .panel {
+            flex: 1 1 300px;
+            min-width: 260px;
+            background: rgba(12, 27, 46, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px 18px;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .panel h3 {
+            color: #b3e4ff;
+            font-weight: 400;
+            letter-spacing: 1px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.2);
+            padding-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            color: #e0f0fa;
+            font-size: 1rem;
+            background: rgba(0, 20, 40, 0.3);
+            padding: 8px 14px;
+            border-radius: 40px;
+            border-left: 4px solid #2dc9ff;
+            backdrop-filter: blur(2px);
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.3);
+        }
+        .info-row span:last-child {
+            font-weight: bold;
+            color: #f0fcff;
+            background: rgba(0, 150, 255, 0.1);
+            padding: 0 12px;
+            border-radius: 40px;
+        }
+        .relation-box {
+            background: linear-gradient(135deg, #002b4a, #00335e);
+            border-radius: 40px;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #b3e9ff;
+            border: 1px solid #3f9eff;
+            box-shadow: 0 0 20px rgba(0, 120, 255, 0.2);
+            letter-spacing: 1px;
+        }
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .slider-container label {
+            color: #b0d5f0;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #004d7c, #36c0ff);
+            outline: none;
+            box-shadow: 0 0 12px #0077ff66;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #b0ecff, #3a9eff);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 0 20px #00a3ff;
+            transition: 0.08s;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #b0ecff, #3a9eff);
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn {
+            background: rgba(30, 80, 130, 0.5);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            color: #ddf0ff;
+            padding: 10px 16px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            flex: 1 1 auto;
+            min-width: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .btn:hover:not(:disabled) {
+            background: rgba(50, 150, 230, 0.5);
+            border-color: #8acbff;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px #0080ff55;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-primary {
+            background: linear-gradient(145deg, #0077be, #005a8c);
+            border-color: #7fcbff;
+        }
+        .btn-success {
+            background: linear-gradient(145deg, #00a86b, #007a4d);
+            border-color: #6dffb0;
+        }
+        .btn-secondary {
+            background: rgba(90, 50, 150, 0.5);
+            border-color: #b78aff;
+        }
+        .btn-warning {
+            background: linear-gradient(145deg, #b8860b, #8b6508);
+            border-color: #ffd700;
+        }
+        .step-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .step-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 20px;
+            background: #2a4b6a;
+            transition: 0.2s;
+            border: 1px solid #3f8bb0;
+        }
+        .step-dot.active {
+            background: #60ccff;
+            box-shadow: 0 0 20px #00bbff;
+            border-color: white;
+            width: 28px;
+        }
+        .step-dot.done {
+            background: #4ae0a0;
+            border-color: #7affc0;
+        }
+        .feedback {
+            background: rgba(0, 255, 180, 0.05);
+            border-radius: 40px;
+            padding: 12px 16px;
+            color: #b3f0e0;
+            border-right: 4px solid #2dc9ff;
+            font-size: 0.9rem;
+            min-height: 56px;
+        }
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            color: #cce5ff;
+            background: #0a1e30;
+            padding: 8px 16px;
+            border-radius: 60px;
+            border: 1px solid #2e6a8f;
+            font-size: 0.9rem;
+        }
+        .question-card {
+            background: rgba(0, 30, 60, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 20px 22px;
+            border: 1px solid rgba(100, 200, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            margin-top: 6px;
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+        .question-card.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .question-card h4 {
+            color: #b3e9ff;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+        .question-card .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .question-card .options label {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px 16px;
+            border-radius: 60px;
+            border: 1px solid rgba(100, 200, 255, 0.15);
+            color: #ddf0ff;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .question-card .options label:hover {
+            background: rgba(60, 160, 255, 0.15);
+        }
+        .question-card .options input[type="radio"] {
+            accent-color: #3f9eff;
+            width: 18px;
+            height: 18px;
+        }
+        .question-card .options input[type="number"] {
+            background: rgba(0, 20, 40, 0.7);
+            border: 1px solid #3f8bb0;
+            border-radius: 40px;
+            padding: 10px 16px;
+            color: white;
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 160px;
+        }
+        .question-card .btn-group {
+            margin-top: 14px;
+        }
+        .hint-text {
+            background: rgba(255, 200, 50, 0.08);
+            border-right: 3px solid #ffd700;
+            padding: 8px 14px;
+            border-radius: 20px;
+            color: #f0e6b0;
+            font-size: 0.9rem;
+            margin: 8px 0;
+        }
+        .success-anim {
+            background: rgba(0, 255, 150, 0.1);
+            border: 1px solid #4ae0a0;
+            box-shadow: 0 0 40px #00ff8866;
+            transition: 0.3s;
+        }
+        @media (max-width: 700px) {
+            .game-wrapper { padding: 12px; }
+            .panel { min-width: 200px; }
+            .btn { font-size: 0.75rem; padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-container">
+        <div class="canvas-area">
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            <div style="display: flex; justify-content: space-between; margin-top: 12px; gap: 12px; flex-wrap: wrap;">
+                <div style="color: #b0d5f0; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                    <span>📍 نقطه C</span>
+                    <span style="background: #004466; padding: 2px 16px; border-radius: 40px;" id="sliderValueLabel">0°</span>
+                </div>
+                <div class="step-dots" id="stepDots"></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div style="display: flex; justify-content: space-between;">
+                <h3>📐 زاویه محاطی</h3>
+                <span style="color:#8fcbff;">✨ TIMSS</span>
+            </div>
+            <div class="info-row"><span>📏 کمان روبرو</span><span id="arcDisplay">0°</span></div>
+            <div class="info-row"><span>🎯 زاویه محاطی</span><span id="angleDisplay">0°</span></div>
+            <div class="info-row"><span>🔵 زاویه مرکزی</span><span id="centralDisplay">0°</span></div>
+            <div class="relation-box" id="relationDisplay">⏳ زاویه = نصف کمان</div>
+
+            <div class="slider-container">
+                <label><span>🌀 حرکت C روی دایره</span><span id="sliderValueText">0°</span></label>
+                <input type="range" id="angleSlider" min="1" max="359" value="45" step="0.5">
+            </div>
+
+            <div class="feedback" id="feedbackMessage">👆 نقطه C را حرکت بده و رابطه را کشف کن!</div>
+
+            <div class="score-bar">
+                <span>⭐ امتیاز</span>
+                <span id="scoreDisplay">۰</span>
+                <span>🏆 XP</span>
+                <span id="xpDisplay">۰</span>
+                <span>📊 مرحله</span>
+                <span id="stageDisplay">۱</span>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="resetBtn">🔄 شروع مجدد</button>
+                <button class="btn btn-secondary" id="hintBtn">💡 راهنما</button>
+                <button class="btn btn-success" id="fullscreenBtn">⛶ تمام صفحه</button>
+            </div>
+
+            <div class="question-card" id="questionCard">
+                <h4 id="questionTitle">سوال</h4>
+                <div id="questionBody"></div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="submitAnswerBtn">📝 ثبت پاسخ</button>
+                    <button class="btn btn-secondary" id="questionHintBtn">💡 راهنمای سوال</button>
+                </div>
+                <div id="questionFeedback" class="hint-text" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-success" id="nextStageBtn" disabled>➡️ مرحله بعد</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    (function() {
+        "use strict";
+
+        // ============================================================
+        // 1. CONFIG & QUESTIONS (با بازخورد بدفهمی)
+        // ============================================================
+        const TOTAL_STAGES = 7;
+
+        const questions = [{
+            id: 2,
+            type: "multiple",
+            question: "اگر اندازه کمان 120 درجه باشد، زاویه محاطی چند درجه است؟",
+            options: ["40", "50", "60", "70"],
+            answer: 2,
+            misconceptions: [
+                "نصف 120 را دوباره حساب کن.",
+                "رابطه درست است؛ محاسبه را بررسی کن.",
+                "",
+                "کمان را با زاویه اشتباه گرفته‌ای."
+            ],
+            hint: "زاویه محاطی نصف کمان روبرو است.",
+            successMsg: "🎉 عالی! درست است."
+        }, {
+            id: 3,
+            type: "truefalse",
+            question: "آیا زاویه محاطی همیشه برابر با کمان روبرو است؟",
+            options: ["درست", "نادرست"],
+            answer: 1,
+            misconceptions: [
+                "زاویه محاطی نصف کمان است، نه برابر.",
+                ""
+            ],
+            hint: "زاویه محاطی نصف کمان است، نه برابر.",
+            successMsg: "✅ دقیقاً! زاویه محاطی نصف کمان است."
+        }, {
+            id: 4,
+            type: "number",
+            question: "اگر زاویه محاطی 35 درجه باشد، کمان روبرو چند درجه است؟",
+            answer: 70,
+            hint: "کمان = ۲ × زاویه محاطی",
+            successMsg: "🌟 درست! کمان ۷۰ درجه است."
+        }, {
+            id: 5,
+            type: "slider",
+            question: "لغزنده را حرکت بده تا زاویه محاطی ۴۵ درجه شود.",
+            answer: 45,
+            hint: "زاویه محاطی = نصف کمان. کمان را ۹۰ درجه کن.",
+            successMsg: "🎯 عالی! به ۴۵ درجه رسیدی."
+        }, {
+            id: 6,
+            type: "multiple",
+            question: "اگر کمان ۸۰ درجه باشد، زاویه محاطی چند است؟",
+            options: ["30", "40", "50", "80"],
+            answer: 1,
+            misconceptions: [
+                "نصف 80 را محاسبه کن.",
+                "",
+                "نصف 80 را دوباره حساب کن.",
+                "این اندازه کمان است، نه زاویه."
+            ],
+            hint: "نصف کمان را محاسبه کن.",
+            successMsg: "👍 درست! ۴۰ درجه."
+        }];
+
+        // ============================================================
+        // 2. DOM REFS
+        // ============================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const arcDisplay = document.getElementById('arcDisplay');
+        const angleDisplay = document.getElementById('angleDisplay');
+        const centralDisplay = document.getElementById('centralDisplay');
+        const relationDisplay = document.getElementById('relationDisplay');
+        const slider = document.getElementById('angleSlider');
+        const sliderValueText = document.getElementById('sliderValueText');
+        const sliderValueLabel = document.getElementById('sliderValueLabel');
+        const feedback = document.getElementById('feedbackMessage');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const xpDisplay = document.getElementById('xpDisplay');
+        const stageDisplay = document.getElementById('stageDisplay');
+        const nextBtn = document.getElementById('nextStageBtn');
+        const questionCard = document.getElementById('questionCard');
+        const questionTitle = document.getElementById('questionTitle');
+        const questionBody = document.getElementById('questionBody');
+        const questionFeedback = document.getElementById('questionFeedback');
+        const submitBtn = document.getElementById('submitAnswerBtn');
+        const questionHintBtn = document.getElementById('questionHintBtn');
+        const stepDots = document.getElementById('stepDots');
+
+        // ============================================================
+        // 3. STATE (core)
+        // ============================================================
+        const state = {
+            stage: 1,
+            score: 0,
+            xp: 0,
+            angleDeg: 45,
+            attempts: {},
+            answeredCorrectly: {},
+        };
+
+        // ============================================================
+        // 4. GEOMETRY ENGINE
+        // ============================================================
+        const W = 600,
+            H = 600,
+            cx = 300,
+            cy = 300,
+            R = 220;
+        const A_deg = 30,
+            B_deg = 150;
+
+        function degToRad(d) { return d * Math.PI / 180; }
+
+        function pointOnCircle(deg) {
+            const rad = degToRad(deg - 90);
+            return { x: cx + R * Math.cos(rad), y: cy + R * Math.sin(rad) };
+        }
+
+        function computeAngles(cDeg) {
+            let c = ((cDeg % 360) + 360) % 360;
+            const a = A_deg,
+                b = B_deg;
+            let arc1 = (b - a + 360) % 360;
+            let onArc1 = false;
+            let start = a,
+                end = b;
+            if (start > end) end += 360;
+            let cc = c;
+            if (cc < start) cc += 360;
+            if (cc >= start && cc <= end) onArc1 = true;
+            let arcOpposite = onArc1 ? (a - b + 360) % 360 : arc1;
+            if (arcOpposite < 0.5) arcOpposite = 360;
+            const inscribed = arcOpposite / 2;
+            const central = arcOpposite;
+            return { arcOpposite, inscribed, central };
+        }
+
+        function draw(cDeg) {
+            ctx.clearRect(0, 0, W, H);
+            ctx.imageSmoothingEnabled = true;
+
+            // circle
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#7fcbff';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#0099ff66';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // center
+            ctx.beginPath();
+            ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = '#b3e9ff';
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = '#00a6ff';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            const pA = pointOnCircle(A_deg);
+            const pB = pointOnCircle(B_deg);
+            const pC = pointOnCircle(cDeg);
+
+            // chords
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pC.x, pC.y);
+            ctx.strokeStyle = '#ffbb77';
+            ctx.lineWidth = 2.5;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#ff990066';
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pB.x, pB.y);
+            ctx.lineTo(pC.x, pC.y);
+            ctx.stroke();
+
+            const { arcOpposite, inscribed, central } = computeAngles(cDeg);
+            // draw arc opposite
+            let onArc1 = false;
+            let a = A_deg,
+                b = B_deg;
+            let cNorm = ((cDeg % 360) + 360) % 360;
+            let arc1 = (b - a + 360) % 360;
+            let start = a,
+                end = b;
+            if (start > end) end += 360;
+            let cc = cNorm;
+            if (cc < start) cc += 360;
+            if (cc >= start && cc <= end) onArc1 = true;
+            let startAngle, endAngle;
+            if (onArc1) {
+                startAngle = degToRad(B_deg - 90);
+                endAngle = degToRad(A_deg - 90);
+            } else {
+                startAngle = degToRad(A_deg - 90);
+                endAngle = degToRad(B_deg - 90);
+            }
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, startAngle, endAngle);
+            ctx.strokeStyle = '#ff6b9d';
+            ctx.lineWidth = 12;
+            ctx.shadowBlur = 28;
+            ctx.shadowColor = '#ff3b7f66';
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // ===== نمایش اندازه کمان روی خود دایره =====
+            const arcMid = (startAngle + endAngle) / 2;
+            const labelRadius = R + 32;
+            const tx = cx + labelRadius * Math.cos(arcMid);
+            const ty = cy + labelRadius * Math.sin(arcMid);
+
+            ctx.beginPath();
+            ctx.arc(tx, ty, 20, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.95)";
+            ctx.fill();
+
+            ctx.font = "bold 18px Tahoma, Vazirmatn, sans-serif";
+            ctx.fillStyle = "#003366";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(Math.round(arcOpposite) + "°", tx, ty);
+
+            // inscribed angle arc
+            const angleC = inscribed;
+            if (angleC > 0.5 && angleC < 179.5) {
+                const rArc = 50;
+                const angleA = Math.atan2(pA.y - pC.y, pA.x - pC.x);
+                const angleB = Math.atan2(pB.y - pC.y, pB.x - pC.x);
+                let startA = angleA,
+                    endA = angleB;
+                let diff = (endA - startA + 2 * Math.PI) % (2 * Math.PI);
+                if (diff > Math.PI) { let tmp = startA;
+                    startA = endA;
+                    endA = tmp; }
+                ctx.beginPath();
+                ctx.arc(pC.x, pC.y, rArc, startA, endA);
+                ctx.strokeStyle = '#4af0b0';
+                ctx.lineWidth = 5;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#00ffaa66';
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                const midAngle = (startA + endA) / 2;
+                const labelR = rArc + 22;
+                const lx = pC.x + labelR * Math.cos(midAngle);
+                const ly = pC.y + labelR * Math.sin(midAngle);
+                ctx.font = 'bold 22px Tahoma, Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#000000';
+                ctx.fillText(Math.round(angleC) + '°', lx, ly);
+                ctx.shadowBlur = 0;
+            }
+
+            // points
+            const pts = [{ p: pA, label: 'A' }, { p: pB, label: 'B' }, { p: pC, label: 'C' }];
+            pts.forEach(({ p, label }) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 12, 0, 2 * Math.PI);
+                ctx.fillStyle = '#fff';
+                ctx.shadowBlur = 24;
+                ctx.shadowColor = '#0088ff';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.font = 'bold 20px Tahoma, Vazirmatn, sans-serif';
+                ctx.fillStyle = '#0a1a2a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, p.x, p.y - 1);
+                ctx.fillStyle = '#b3e9ff';
+                ctx.fillText(label, p.x - 1, p.y - 2);
+            });
+
+            // update info
+            const { arcOpposite: arc, inscribed: ins, central: cent } = computeAngles(cDeg);
+            arcDisplay.textContent = Math.round(arc) + '°';
+            angleDisplay.textContent = Math.round(ins) + '°';
+            centralDisplay.textContent = Math.round(cent) + '°';
+            relationDisplay.textContent = `🧠 ${Math.round(ins)}° = ${Math.round(arc)}° / 2`;
+            const val = Math.round(cDeg);
+            sliderValueText.textContent = val + '°';
+            sliderValueLabel.textContent = val + '°';
+            window.__lastAngle = ins;
+        }
+
+        // ============================================================
+        // 5. STAGE MANAGER
+        // ============================================================
+        function updateDots() {
+            let html = '';
+            for (let i = 1; i <= TOTAL_STAGES; i++) {
+                let cls = 'step-dot';
+                if (i === state.stage) cls += ' active';
+                else if (state.answeredCorrectly[i]) cls += ' done';
+                html += `<span class="${cls}"></span>`;
+            }
+            stepDots.innerHTML = html;
+        }
+
+        function updateScoreUI() {
+            scoreDisplay.textContent = state.score;
+            xpDisplay.textContent = state.xp;
+            stageDisplay.textContent = state.stage;
+        }
+
+        function checkNextButton() {
+            if (state.stage === 7) {
+                nextBtn.disabled = !state.answeredCorrectly[7];
+                nextBtn.textContent = "🏁 پایان";
+                return;
+            }
+            const isAnswered = state.answeredCorrectly[state.stage] || false;
+            nextBtn.disabled = !isAnswered;
+            nextBtn.textContent = (state.stage >= TOTAL_STAGES) ? "🏁 پایان" : "➡️ مرحله بعد";
+            updateDots();
+        }
+
+        function goToNextStage() {
+            if (nextBtn.disabled) return;
+            if (state.stage >= TOTAL_STAGES) {
+                feedback.textContent = '🎉 تبریک! همه مراحل را کامل کردی!';
+                return;
+            }
+            if (!state.answeredCorrectly[state.stage]) {
+                feedback.textContent = '⚠️ ابتدا سوال فعلی را پاسخ بده.';
+                return;
+            }
+            state.stage++;
+            if (state.stage > TOTAL_STAGES) state.stage = TOTAL_STAGES;
+
+            if (state.stage === 7) {
+                questionCard.classList.remove('active');
+                feedback.textContent = '⚡ چالش: زاویه محاطی را به ۶۰ درجه برسان!';
+                nextBtn.disabled = true;
+                state.answeredCorrectly[7] = false;
+                updateDots();
+                updateScoreUI();
+                saveState();
+                checkNextButton();
+                return;
+            }
+            if (state.stage >= 2 && state.stage <= 6) {
+                renderQuestion();
+            } else {
+                questionCard.classList.remove('active');
+            }
+            feedback.textContent = `📌 مرحله ${state.stage} از ${TOTAL_STAGES}`;
+            updateDots();
+            updateScoreUI();
+            saveState();
+            checkNextButton();
+        }
+
+        // ============================================================
+        // 6. QUESTION ENGINE (با بازخورد بدفهمی)
+        // ============================================================
+        function getCurrentQuestion() {
+            if (state.stage < 2 || state.stage > 6) return null;
+            return questions.find(q => q.id === state.stage);
+        }
+
+        function renderQuestion() {
+            const q = getCurrentQuestion();
+            if (!q) {
+                questionCard.classList.remove('active');
+                return;
+            }
+            questionCard.classList.add('active');
+            questionTitle.textContent = `سوال ${q.id - 1} از ۵`;
+
+            if (!state.answeredCorrectly[state.stage]) {
+                questionFeedback.textContent = '';
+            }
+
+            let html = `<p style="color:#ddf0ff;font-size:1.05rem;">${q.question}</p><div class="options">`;
+
+            if (q.type === 'multiple' || q.type === 'truefalse') {
+                q.options.forEach((opt, idx) => {
+                    html += `<label><input type="radio" name="qoption" value="${idx}"> ${opt}</label>`;
+                });
+            } else if (q.type === 'number') {
+                html += `<input type="number" id="numAnswer" placeholder="عدد را وارد کن..." style="background:rgba(0,20,40,0.7);border:1px solid #3f8bb0;border-radius:40px;padding:12px 18px;color:white;font-size:1.1rem;width:100%;max-width:180px;">`;
+            } else if (q.type === 'slider') {
+                html += `<p style="color:#b0d5f0;">با لغزنده مقدار زاویه را تنظیم کن. مقدار فعلی: <span id="sliderTargetDisplay">${Math.round(state.angleDeg)}°</span></p>`;
+            }
+            html += `</div>`;
+            questionBody.innerHTML = html;
+
+            if (state.answeredCorrectly[state.stage]) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "✅ پاسخ ثبت شد";
+                questionFeedback.textContent = '🎉 این سوال را درست جواب داده‌ای!';
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "📝 ثبت پاسخ";
+                const attempts = state.attempts[state.stage] || 0;
+                if (attempts > 0) {
+                    questionFeedback.textContent = `⚠️ ${attempts} تلاش انجام شده.`;
+                }
+            }
+            checkNextButton();
+        }
+
+        function getCorrectAnswerText(q) {
+            if (q.type === 'multiple' || q.type === 'truefalse') return q.options[q.answer];
+            if (q.type === 'number') return q.answer + '°';
+            if (q.type === 'slider') return q.answer + '°';
+            return '?';
+        }
+
+        function handleSubmit() {
+            const q = getCurrentQuestion();
+            if (!q) return;
+            if (state.answeredCorrectly[state.stage]) {
+                feedback.textContent = '✅ قبلاً این سوال را حل کرده‌ای!';
+                return;
+            }
+
+            const attempts = state.attempts[state.stage] || 0;
+            if (attempts >= 3) {
+                questionFeedback.textContent = '⚠️ سه بار تلاش کردی. پاسخ صحیح: ' + getCorrectAnswerText(q);
+                state.answeredCorrectly[state.stage] = true;
+                submitBtn.disabled = true;
+                submitBtn.textContent = "✅ پاسخ ثبت شد";
+                saveState();
+                checkNextButton();
+                updateScoreUI();
+                return;
+            }
+
+            let userAnswer = null;
+            let isCorrect = false;
+
+            if (q.type === 'multiple' || q.type === 'truefalse') {
+                const selected = document.querySelector('input[name="qoption"]:checked');
+                if (!selected) { questionFeedback.textContent = 'لطفاً یک گزینه انتخاب کن.'; return; }
+                const val = parseInt(selected.value);
+                userAnswer = val;
+                isCorrect = (val === q.answer);
+            } else if (q.type === 'number') {
+                const input = document.getElementById('numAnswer');
+                if (!input) return;
+                const val = parseFloat(input.value);
+                if (isNaN(val)) { questionFeedback.textContent = 'لطفاً یک عدد وارد کن.'; return; }
+                userAnswer = val;
+                isCorrect = (Math.abs(val - q.answer) < 0.5);
+            } else if (q.type === 'slider') {
+                const currentAngle = parseFloat(slider.value);
+                const target = q.answer;
+                isCorrect = (Math.abs(currentAngle - target) < 1.5);
+                userAnswer = currentAngle;
+                if (!isCorrect) {
+                    questionFeedback.textContent = `❌ مقدار فعلی ${Math.round(currentAngle)}° است. هدف ${target}° است.`;
+                    state.attempts[state.stage] = (state.attempts[state.stage] || 0) + 1;
+                    saveState();
+                    updateScoreUI();
+                    checkNextButton();
+                    return;
+                }
+            }
+
+            if (isCorrect) {
+                state.answeredCorrectly[state.stage] = true;
+                state.score += 10;
+                state.xp += 5;
+                questionFeedback.textContent = q.successMsg || '🎉 عالی!';
+                feedback.textContent = '✅ پاسخ درست! مرحله بعد باز شد.';
+                submitBtn.disabled = true;
+                submitBtn.textContent = "✅ پاسخ ثبت شد";
+                questionCard.classList.add('success-anim');
+                setTimeout(() => questionCard.classList.remove('success-anim'), 800);
+                saveState();
+                checkNextButton();
+                updateScoreUI();
+            } else {
+                state.attempts[state.stage] = (state.attempts[state.stage] || 0) + 1;
+                const newAttempts = state.attempts[state.stage];
+
+                let hintMsg = '❌ پاسخ اشتباه است.';
+
+                // بازخورد بدفهمی برای سوالات چندگزینه‌ای
+                if ((q.type === 'multiple' || q.type === 'truefalse') && Array.isArray(q.misconceptions)) {
+                    if (userAnswer !== null && userAnswer < q.misconceptions.length && q.misconceptions[userAnswer]) {
+                        hintMsg = q.misconceptions[userAnswer];
+                    } else {
+                        hintMsg = q.hint || hintMsg;
+                    }
+                }
+                // بازخورد بدفهمی برای سوالات عددی
+                else if (q.type === 'number') {
+                    if (userAnswer === q.answer / 2) {
+                        hintMsg = 'کمان از زاویه بزرگ‌تر است.';
+                    } else if (userAnswer === q.answer * 2) {
+                        hintMsg = 'دو برابر کردن را اشتباه انجام داده‌ای.';
+                    } else {
+                        hintMsg = q.hint || hintMsg;
+                    }
+                }
+
+                if (newAttempts >= 3) {
+                    hintMsg = '⚠️ سه بار تلاش شد. پاسخ صحیح: ' + getCorrectAnswerText(q);
+                    state.answeredCorrectly[state.stage] = true;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "✅ پاسخ ثبت شد";
+                    saveState();
+                    checkNextButton();
+                    updateScoreUI();
+                }
+                questionFeedback.textContent = hintMsg;
+                feedback.textContent = '❌ دوباره تلاش کن.';
+                saveState();
+                updateScoreUI();
+                checkNextButton();
+            }
+        }
+
+        // ============================================================
+        // 7. SLIDER HANDLER (with stage 1 & 7 logic)
+        // ============================================================
+        function handleSlider() {
+            let val = parseFloat(slider.value);
+            if (isNaN(val)) val = 45;
+            if (Math.abs(val - A_deg) < 1.5 || Math.abs(val - B_deg) < 1.5) {
+                val = (val + 2) % 360;
+                if (val < 1) val = 2;
+                slider.value = val;
+            }
+            state.angleDeg = val;
+            draw(val);
+
+            if (state.stage === 1) {
+                if (Math.abs(val - 45) > 5) {
+                    state.answeredCorrectly[1] = true;
+                    feedback.textContent = '✅ عالی! رابطه را کشف کردی. حالا مرحله بعد را انتخاب کن.';
+                    checkNextButton();
+                    saveState();
+                } else {
+                    feedback.textContent = '👆 نقطه C را حرکت بده تا رابطه را ببینی.';
+                }
+            }
+
+            if (state.stage === 7) {
+                const target = 60;
+                if (Math.abs(val - target) < 1.5) {
+                    feedback.textContent = '🎉 چالش را با موفقیت انجام دادی!';
+                    state.score += 20;
+                    state.xp += 10;
+                    state.answeredCorrectly[7] = true;
+                    nextBtn.disabled = false;
+                    nextBtn.textContent = "🏁 پایان";
+                    saveState();
+                    updateScoreUI();
+                    checkNextButton();
+                } else {
+                    feedback.textContent = `🎯 هدف ۶۰° است. مقدار فعلی ${Math.round(val)}°`;
+                }
+            }
+
+            const q = getCurrentQuestion();
+            if (q && q.type === 'slider' && state.stage === q.id) {
+                const display = document.getElementById('sliderTargetDisplay');
+                if (display) display.textContent = Math.round(val) + '°';
+            }
+        }
+
+        // ============================================================
+        // 8. SAVE / LOAD
+        // ============================================================
+        function saveState() {
+            try {
+                const data = {
+                    stage: state.stage,
+                    score: state.score,
+                    xp: state.xp,
+                    attempts: state.attempts,
+                    answeredCorrectly: state.answeredCorrectly,
+                    angleDeg: state.angleDeg,
+                };
+                localStorage.setItem('inscribedGame', JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('inscribedGame');
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                state.stage = data.stage || 1;
+                state.score = data.score || 0;
+                state.xp = data.xp || 0;
+                state.attempts = data.attempts || {};
+                state.answeredCorrectly = data.answeredCorrectly || {};
+                state.angleDeg = data.angleDeg || 45;
+                slider.value = state.angleDeg;
+                return true;
+            } catch (e) { return false; }
+        }
+
+        // ============================================================
+        // 9. RESET
+        // ============================================================
+        function resetGame() {
+            if (confirm('همه پیشرفت فعلی حذف خواهد شد. ادامه می‌دهی؟')) {
+                localStorage.removeItem('inscribedGame');
+                state.stage = 1;
+                state.score = 0;
+                state.xp = 0;
+                state.attempts = {};
+                state.answeredCorrectly = {};
+                state.angleDeg = 45;
+                slider.value = 45;
+                questionCard.classList.remove('active');
+                nextBtn.disabled = true;
+                feedback.textContent = '🔄 بازی ریست شد. از مرحله ۱ شروع کن.';
+                updateScoreUI();
+                updateDots();
+                draw(45);
+                saveState();
+                checkNextButton();
+            }
+        }
+
+        // ============================================================
+        // 10. INIT
+        // ============================================================
+        function init() {
+            loadState();
+            if (state.stage < 1) state.stage = 1;
+            if (state.stage > TOTAL_STAGES) state.stage = TOTAL_STAGES;
+            slider.value = state.angleDeg;
+
+            slider.addEventListener('input', handleSlider);
+
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            document.getElementById('hintBtn').addEventListener('click', function() {
+                feedback.textContent = '💡 زاویه محاطی = نصف کمان روبرو.';
+            });
+            document.getElementById('fullscreenBtn').addEventListener('click', function() {
+                if (document.fullscreenElement) document.exitFullscreen();
+                else document.documentElement.requestFullscreen?.();
+            });
+            document.getElementById('nextStageBtn').addEventListener('click', goToNextStage);
+            submitBtn.addEventListener('click', handleSubmit);
+            questionHintBtn.addEventListener('click', function() {
+                const q = getCurrentQuestion();
+                if (q) questionFeedback.textContent = '💡 ' + (q.hint || '');
+            });
+
+            draw(state.angleDeg);
+            updateScoreUI();
+            updateDots();
+
+            if (state.stage >= 2 && state.stage <= 6) {
+                renderQuestion();
+            } else if (state.stage === 7) {
+                questionCard.classList.remove('active');
+                feedback.textContent = '⚡ چالش: زاویه محاطی را به ۶۰ درجه برسان!';
+                nextBtn.disabled = true;
+                state.answeredCorrectly[7] = false;
+            } else {
+                questionCard.classList.remove('active');
+                feedback.textContent = '👆 نقطه C را حرکت بده و رابطه را کشف کن!';
+            }
+
+            checkNextButton();
+            saveState();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
